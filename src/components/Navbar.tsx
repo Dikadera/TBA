@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Sparkles } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import logoImg from '../assets/logo.jpg';
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -33,9 +34,11 @@ export default function Navbar() {
       </div>
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
         <Link to="/" className="group flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full border border-[#EC56A0]/60 bg-[#F9DCEB] text-[#EC56A0] transition-colors group-hover:bg-[#EC56A0] group-hover:text-[#FDF0F6]">
-            <Sparkles className="h-4 w-4" />
-          </div>
+          <img
+            src={logoImg}
+            alt="Tba.ng Logo"
+            className="h-10 w-10 rounded-full border border-[#EC56A0]/60 object-cover shadow-sm"
+          />
           <div className="flex flex-col">
             <span className="font-serif text-2xl font-semibold tracking-wide text-[#2E232A]">
               Tba.ng

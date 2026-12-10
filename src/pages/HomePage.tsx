@@ -69,7 +69,7 @@ export default function HomePage() {
             custom={0.2}
             className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[#6E5463] sm:text-lg"
           >
-            Welcome to <strong className="font-medium text-[#2E232A]">Tba.ng</strong> — home to two
+            Welcome to <strong className="font-medium text-[#2E232A]">Tba.ng Awka</strong> — home to two
             sister studios dedicated to understated elegance, healthy rituals, and timeless
             confidence.
           </motion.p>
@@ -287,19 +287,23 @@ export default function HomePage() {
           </p>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {reviews.map((rev) => (
-              <div
+            {reviews.map((rev, idx) => (
+              <motion.div
                 key={rev.id}
-                className="flex flex-col justify-between rounded-2xl border border-[#F2A7CA]/35 bg-white p-6 shadow-sm"
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.45, delay: idx * 0.08 }}
+                whileHover={{ y: -4 }}
+                className="flex flex-col justify-between rounded-2xl border border-[#F2A7CA]/35 bg-white p-6 shadow-sm transition-shadow hover:border-[#EC56A0]/60 hover:shadow-md"
               >
                 <div>
                   <div className="flex items-center gap-1 text-[#EC56A0]">
                     {Array.from({ length: 5 }).map((_, i) => (
                       <Star
                         key={i}
-                        className={`h-4 w-4 ${
-                          i < rev.rating ? 'fill-[#EC56A0]' : 'text-[#F2A7CA]'
-                        }`}
+                        className={`h-4 w-4 ${i < rev.rating ? 'fill-[#EC56A0]' : 'text-[#F2A7CA]'
+                          }`}
                       />
                     ))}
                   </div>
@@ -315,7 +319,7 @@ export default function HomePage() {
                     <div className="text-xs text-[#EC56A0]">{rev.service}</div>
                   )}
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
         )}
