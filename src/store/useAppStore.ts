@@ -18,6 +18,7 @@ interface AppState {
   reviews: ReviewItem[];
   bookings: BookingItem[];
   whatsappNumber: string;
+  bankDetails: string;
   isLoading: boolean;
   isInitialized: boolean;
   error: string | null;
@@ -48,6 +49,7 @@ interface AppState {
 
   // Settings
   updateWhatsappNumber: (phone: string) => Promise<void>;
+  updateBankDetails: (details: string) => Promise<void>;
 }
 
 const STORAGE_KEYS = {
@@ -71,6 +73,13 @@ export const useAppStore = create<AppState>((set, get) => ({
   reviews: [],
   bookings: [],
   whatsappNumber: '2348000000000',
+  bankDetails: (() => {
+    try {
+      return localStorage.getItem('tba_bank_details') || '';
+    } catch {
+      return '';
+    }
+  })(),
   isLoading: false,
   isInitialized: false,
   error: null,
@@ -366,6 +375,20 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ whatsappNumber: cleaned });
     try {
       await setDoc(doc(db, 'tba_settings', 'config'), { whatsappNumber: cleaned }, { merge: true });
+    } catch {
+      // ignore
+    }
+  },
+
+  updateBankDetails: async (details) => {
+    set({ bankDetails: details });
+    try {
+      localStorage.setItem('tba_bank_details', details);
+    } catch {
+      // ignore
+    }
+    try {
+      await setDoc(doc(db, 'tba_settings', 'config'), { bankDetails: details }, { merge: true });
     } catch {
       // ignore
     }

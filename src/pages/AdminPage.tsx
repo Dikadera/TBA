@@ -22,6 +22,7 @@ export default function AdminPage() {
     reviews,
     bookings,
     whatsappNumber,
+    bankDetails,
     fetchAllData,
     addCategory,
     deleteCategory,
@@ -32,6 +33,7 @@ export default function AdminPage() {
     addReview,
     deleteReview,
     updateWhatsappNumber,
+    updateBankDetails,
   } = useAppStore();
 
   useEffect(() => {
@@ -62,10 +64,16 @@ export default function AdminPage() {
   const [revComment, setRevComment] = useState('');
   const [waInput, setWaInput] = useState('');
   const [waSaved, setWaSaved] = useState(false);
+  const [bankInput, setBankInput] = useState('');
+  const [bankSaved, setBankSaved] = useState(false);
 
   useEffect(() => {
     setWaInput(whatsappNumber);
   }, [whatsappNumber]);
+
+  useEffect(() => {
+    setBankInput(bankDetails);
+  }, [bankDetails]);
 
   const brandCategories = categories.filter((c) => c.brandId === activeBrand);
   const brandServices = services.filter((s) => s.brandId === activeBrand);
@@ -326,6 +334,34 @@ export default function AdminPage() {
             className="rounded-full bg-[#2E232A] px-4 py-1.5 text-xs font-medium uppercase tracking-wider text-[#FDF0F6] hover:bg-[#EC56A0]"
           >
             {waSaved ? 'Saved!' : 'Update'}
+          </button>
+        </form>
+
+        {/* Bank Account Details Setting */}
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            await updateBankDetails(bankInput.trim());
+            setBankSaved(true);
+            setTimeout(() => setBankSaved(false), 2500);
+          }}
+          className="mt-3 flex flex-wrap items-center gap-3 rounded-2xl border border-[#F2A7CA]/30 bg-white p-4 shadow-sm"
+        >
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#6E5463]">
+            Bank Account Details:
+          </span>
+          <input
+            type="text"
+            value={bankInput}
+            onChange={(e) => setBankInput(e.target.value)}
+            placeholder="e.g. GTBank • 0123456789 • Tba.ng Studio"
+            className="min-w-[260px] flex-1 rounded-xl border border-[#F2A7CA]/40 bg-[#FDF0F6] px-3 py-1.5 text-sm text-[#2E232A] outline-none focus:border-[#EC56A0]"
+          />
+          <button
+            type="submit"
+            className="rounded-full bg-[#2E232A] px-4 py-1.5 text-xs font-medium uppercase tracking-wider text-[#FDF0F6] hover:bg-[#EC56A0]"
+          >
+            {bankSaved ? 'Saved!' : 'Update'}
           </button>
         </form>
 

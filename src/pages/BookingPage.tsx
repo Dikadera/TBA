@@ -28,7 +28,7 @@ const TIME_SLOTS = [
 ];
 
 export default function BookingPage() {
-  const { categories, services, whatsappNumber, fetchAllData, addBooking } = useAppStore();
+  const { categories, services, whatsappNumber, bankDetails, fetchAllData, addBooking } = useAppStore();
 
   const [brandId, setBrandId] = useState<BrandId>('beauty-atelier');
   const [selectedServiceId, setSelectedServiceId] = useState<string>('');
@@ -385,6 +385,12 @@ export default function BookingPage() {
                 <strong>Note:</strong> Uploading a payment receipt is completely
                 optional. You can pay after your service at the studio.
               </p>
+              {bankDetails && (
+                <div className="mt-2.5 rounded-xl border border-[#EC56A0]/30 bg-white px-3.5 py-2.5 text-xs text-[#2E232A]">
+                  <span className="font-semibold text-[#EC56A0]">Account Details: </span>
+                  <span>{bankDetails}</span>
+                </div>
+              )}
               <input
                 id="booking-receipt"
                 type="file"
