@@ -255,6 +255,37 @@ export default function BrandPage({ brandId }: { brandId: BrandId }) {
                             <p className="mt-2 text-sm leading-relaxed text-[#6E5463]">
                               {service.description}
                             </p>
+                            {service.subServices && service.subServices.length > 0 && (
+                              <div className="mt-3 space-y-2">
+                                {service.subServices.map((sub, idx) => (
+                                  <div
+                                    key={idx}
+                                    className="rounded-xl border border-[#F2A7CA]/35 bg-[#FDF0F6]/80 px-3 py-2"
+                                  >
+                                    <div className="text-xs font-semibold text-[#2E232A]">
+                                      {typeof sub === 'string' ? sub : sub.name}
+                                    </div>
+                                    {typeof sub !== 'string' &&
+                                      sub.lengthOptions &&
+                                      sub.lengthOptions.length > 0 && (
+                                        <div className="mt-1.5 flex flex-wrap gap-1.5">
+                                          {sub.lengthOptions.map((opt, i) => (
+                                            <span
+                                              key={i}
+                                              className="rounded-full bg-white px-2 py-0.5 text-[11px] text-[#2E232A] ring-1 ring-[#F2A7CA]/40"
+                                            >
+                                              {opt.length}:{' '}
+                                              <span className="font-medium text-[#EC56A0]">
+                                                {opt.price}
+                                              </span>
+                                            </span>
+                                          ))}
+                                        </div>
+                                      )}
+                                  </div>
+                                ))}
+                              </div>
+                            )}
                             {service.lengthOptions && service.lengthOptions.length > 0 && (
                               <div className="mt-3 flex flex-wrap gap-1.5">
                                 {service.lengthOptions.map((opt, idx) => (

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Lock, Plus, Trash2, Upload, LogOut, FolderPlus, Scissors, Star, Users, MessageSquare, Pencil } from 'lucide-react';
-import type { BrandId } from '../types';
+import type { BrandId, SubServiceItem } from '../types';
 import { useAppStore } from '../store/useAppStore';
 
 const ADMIN_PASSCODE = 'tba2026';
@@ -56,6 +56,11 @@ export default function AdminPage() {
   const [srvLengths, setSrvLengths] = useState<{ length: string; price: string }[]>([]);
   const [lenInput, setLenInput] = useState('');
   const [lenPriceInput, setLenPriceInput] = useState('');
+  const [srvSubServices, setSrvSubServices] = useState<SubServiceItem[]>([]);
+  const [subSrvInput, setSubSrvInput] = useState('');
+  const [subLenInput, setSubLenInput] = useState('');
+  const [subLenPriceInput, setSubLenPriceInput] = useState('');
+  const [subLengthsDraft, setSubLengthsDraft] = useState<{ length: string; price: string }[]>([]);
   const [editingSrvId, setEditingSrvId] = useState<string | null>(null);
 
   const [galTitle, setGalTitle] = useState('');
@@ -169,6 +174,27 @@ export default function AdminPage() {
     if (!srvName.trim() || !targetCat) return;
 
     setUploading(true);
+
+    const pendingSubLengths = [
+      ...subLengthsDraft,
+      ...(subLenInput.trim() && subLenPriceInput.trim()
+        ? [{ length: subLenInput.trim(), price: subLenPriceInput.trim() }]
+        : []),
+    ];
+    const finalSubServices: SubServiceItem[] = [
+      ...srvSubServices,
+      ...(subSrvInput.trim()
+        ? [
+            {
+              name: subSrvInput.trim(),
+              ...(pendingSubLengths.length > 0
+                ? { lengthOptions: pendingSubLengths }
+                : {}),
+            },
+          ]
+        : []),
+    ];
+
     if (editingSrvId) {
       await updateService(editingSrvId, {
         categoryId: targetCat,
@@ -177,6 +203,7 @@ export default function AdminPage() {
         priceRange: srvPrice.trim() || undefined,
         duration: srvDuration.trim() || undefined,
         lengthOptions: srvLengths.length > 0 ? srvLengths : undefined,
+        subServices: finalSubServices.length > 0 ? finalSubServices : undefined,
       });
       setEditingSrvId(null);
     } else {
@@ -189,6 +216,7 @@ export default function AdminPage() {
           priceRange: srvPrice.trim() || undefined,
           duration: srvDuration.trim() || undefined,
           ...(srvLengths.length > 0 ? { lengthOptions: srvLengths } : {}),
+          ...(finalSubServices.length > 0 ? { subServices: finalSubServices } : {}),
         },
         srvFiles
       );
@@ -200,6 +228,11 @@ export default function AdminPage() {
     setSrvDuration('');
     setSrvFiles([]);
     setSrvLengths([]);
+    setSrvSubServices([]);
+    setSubSrvInput('');
+    setSubLenInput('');
+    setSubLenPriceInput('');
+    setSubLengthsDraft([]);
   };
 
   const handleAddGallery = async (e: React.FormEvent) => {
@@ -598,6 +631,91 @@ export default function AdminPage() {
                       </div>
                     )}
                   </div>
+                  <div className="rounded-xl border border-[#F2A7CA]/40 bg-[#FDF0F6]/70 p-3">
+                    <label className="block text-[11px] font-medium uppercase tracking-[0.12em] text-[#6E5463]">
+                      Sub-services (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={subSrvInput}
+                      onChange={(e) => setSubSrvInput(e.target.value)}
+                      placeholder="Sub-service name (e.g. Knotless Braids)"
+                      className="mt-2 w-full rounded-lg border border-[#F2A7CA]/40 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-[#EC56A0]"
+                    />
+                    <div className="mt-2 flex gap-2">
+                      <input
+                        type="text"
+                        value={subLenInput}
+                        onChange={(e) => setSubLenInput(e.target.value)}
+                        placeholder='Length (e.g. 14")'
+                        className="w-1/2 rounded-lg border border-[#F2A7CA]/40 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-[#EC56A0]"
+                      />
+                      <input
+                        type="text"
+                        value={subLenPriceInput}
+                        onChange={(e) => setSubLenPriceInput(e.target.value)}
+                        placeholder="Price (e.g. ₦35,000)"
+                        className="w-1/2 rounded-lg border border-[#F2A7CA]/40 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-[#EC56A0]"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!subSrvInput.trim()) return;
+                        const hasLen = subLenInput.trim() && subLenPriceInput.trim();
+                        setSrvSubServices([
+                          ...srvSubServices,
+                          {
+                            name: subSrvInput.trim(),
+                            ...(hasLen
+                              ? {
+                                  lengthOptions: [
+                                    {
+                                      length: subLenInput.trim(),
+                                      price: subLenPriceInput.trim(),
+                                    },
+                                  ],
+                                }
+                              : {}),
+                          },
+                        ]);
+                        setSubSrvInput('');
+                        setSubLenInput('');
+                        setSubLenPriceInput('');
+                      }}
+                      className="mt-2 w-full rounded-lg bg-[#2E232A] py-1.5 text-xs font-medium text-white hover:bg-[#EC56A0]"
+                    >
+                      Add Sub-service
+                    </button>
+                    {srvSubServices.length > 0 && (
+                      <div className="mt-2 space-y-1.5">
+                        {srvSubServices.map((sub, idx) => (
+                          <div
+                            key={idx}
+                            className="flex items-center justify-between rounded-lg bg-white px-2.5 py-1.5 text-[11px] text-[#2E232A] ring-1 ring-[#F2A7CA]/40"
+                          >
+                            <div>
+                              <span className="font-medium">{sub.name}</span>
+                              {sub.lengthOptions && sub.lengthOptions.length > 0 && (
+                                <span className="ml-1.5 text-[#EC56A0]">
+                                  ({sub.lengthOptions.map((l) => `${l.length}: ${l.price}`).join(', ')})
+                                </span>
+                              )}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setSrvSubServices(srvSubServices.filter((_, i) => i !== idx))
+                              }
+                              className="ml-2 text-[#EC56A0] hover:text-[#2E232A]"
+                            >
+                              &times;
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                   <div>
                     <label className="block text-[11px] font-medium uppercase tracking-[0.12em] text-[#6E5463]">
                       Service Pictures (Optional)
@@ -683,6 +801,7 @@ export default function AdminPage() {
                           setSrvPrice(srv.priceRange ?? '');
                           setSrvDuration(srv.duration ?? '');
                           setSrvLengths(srv.lengthOptions ?? []);
+                          setSrvSubServices(srv.subServices ?? []);
                         }}
                         className="rounded-lg p-2 text-[#6E5463] hover:bg-[#F9DCEB] hover:text-[#EC56A0]"
                         title="Edit service"

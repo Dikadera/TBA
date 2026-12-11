@@ -58,6 +58,9 @@ const STORAGE_KEYS = {
   gallery: 'tba_gallery',
 };
 
+const cleanDoc = <T extends Record<string, unknown>>(obj: T): Partial<T> =>
+  Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined)) as Partial<T>;
+
 const saveLocal = <T,>(key: string, data: T[]) => {
   try {
     localStorage.setItem(key, JSON.stringify(data));
@@ -170,7 +173,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ categories: updated });
     saveLocal(STORAGE_KEYS.categories, updated);
     try {
-      await setDoc(doc(db, 'tba_categories', id), category);
+      await setDoc(doc(db, 'tba_categories', id), cleanDoc(category));
     } catch {
       // persisted locally
     }
@@ -181,7 +184,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ categories: updated });
     saveLocal(STORAGE_KEYS.categories, updated);
     try {
-      await updateDoc(doc(db, 'tba_categories', id), data);
+      await updateDoc(doc(db, 'tba_categories', id), cleanDoc(data));
     } catch {
       // persisted locally
     }
@@ -223,10 +226,10 @@ export const useAppStore = create<AppState>((set, get) => ({
       }
     }
 
-    const payload: Omit<ServiceItem, 'id'> = {
+    const payload: Omit<ServiceItem, 'id'> = cleanDoc({
       ...service,
       ...(uploadedImages.length > 0 ? { images: uploadedImages } : {}),
-    };
+    }) as Omit<ServiceItem, 'id'>;
     const newSrv: ServiceItem = { id, ...payload };
     const updated = [...get().services, newSrv];
     set({ services: updated });
@@ -243,7 +246,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ services: updated });
     saveLocal(STORAGE_KEYS.services, updated);
     try {
-      await updateDoc(doc(db, 'tba_services', id), data);
+      await updateDoc(doc(db, 'tba_services', id), cleanDoc(data));
     } catch {
       // persisted locally
     }

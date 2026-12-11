@@ -8,6 +8,11 @@ export interface Category {
   order: number;
 }
 
+export interface SubServiceItem {
+  name: string;
+  lengthOptions?: { length: string; price: string }[];
+}
+
 export interface ServiceItem {
   id: string;
   brandId: BrandId;
@@ -19,6 +24,7 @@ export interface ServiceItem {
   bookingUrl?: string;
   images?: string[];
   lengthOptions?: { length: string; price: string }[];
+  subServices?: SubServiceItem[];
 }
 
 export interface GalleryItem {
