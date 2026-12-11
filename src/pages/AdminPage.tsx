@@ -13,7 +13,7 @@ export default function AdminPage() {
   const [authError, setAuthError] = useState('');
 
   const [activeBrand, setActiveBrand] = useState<BrandId>('beauty-atelier');
-  const [activeTab, setActiveTab] = useState<'services' | 'categories' | 'gallery' | 'reviews' | 'appointments' | 'customers'>('services');
+  const [activeTab, setActiveTab] = useState<'categories' | 'services' | 'gallery' | 'reviews' | 'appointments' | 'customers'>('categories');
 
   const {
     categories,
@@ -242,8 +242,8 @@ export default function AdminPage() {
           {/* Sidebar Navigation */}
           <nav className="mt-6 flex flex-row flex-wrap gap-1.5 lg:flex-col">
             {([
-              { id: 'services', label: 'Services', count: services.length },
               { id: 'categories', label: 'Categories', count: categories.length },
+              { id: 'services', label: 'Services', count: services.length },
               { id: 'gallery', label: 'Gallery', count: gallery.length },
               { id: 'reviews', label: 'Reviews', count: reviews.length },
               { id: 'appointments', label: 'Appointments', count: bookings.length },

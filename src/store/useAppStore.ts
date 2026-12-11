@@ -72,7 +72,13 @@ export const useAppStore = create<AppState>((set, get) => ({
   gallery: [],
   reviews: [],
   bookings: [],
-  whatsappNumber: '2348000000000',
+  whatsappNumber: (() => {
+    try {
+      return localStorage.getItem('tba_whatsapp_number') || '2348000000000';
+    } catch {
+      return '2348000000000';
+    }
+  })(),
   bankDetails: (() => {
     try {
       return localStorage.getItem('tba_bank_details') || '';
@@ -107,10 +113,19 @@ export const useAppStore = create<AppState>((set, get) => ({
         galRes.status === 'fulfilled'
           ? galRes.value.docs.map((d) => ({ id: d.id, ...d.data() } as GalleryItem))
           : [];
-      const reviews =
+      const localReviews: ReviewItem[] = (() => {
+        try {
+          const raw = localStorage.getItem('tba_reviews');
+          return raw ? (JSON.parse(raw) as ReviewItem[]) : [];
+        } catch {
+          return [];
+        }
+      })();
+      const remoteReviews =
         revRes.status === 'fulfilled'
           ? revRes.value.docs.map((d) => ({ id: d.id, ...d.data() } as ReviewItem))
           : [];
+      const reviews = remoteReviews.length > 0 ? remoteReviews : localReviews;
       const localBookings: BookingItem[] = (() => {
         try {
           const raw = localStorage.getItem('tba_bookings');
@@ -311,22 +326,32 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   addReview: async (review) => {
     const id = `rev-${Date.now()}`;
-    const payload = { ...review, createdAt: Date.now() };
+    const payload = {
+      name: review.name,
+      rating: review.rating,
+      comment: review.comment,
+      ...(review.service ? { service: review.service } : {}),
+      createdAt: Date.now(),
+    };
     const newReview: ReviewItem = { id, ...payload };
-    set({ reviews: [newReview, ...get().reviews] });
+    const updatedReviews = [newReview, ...get().reviews];
+    set({ reviews: updatedReviews });
+    saveLocal('tba_reviews', updatedReviews);
     try {
       await setDoc(doc(db, 'tba_reviews', id), payload);
     } catch {
-      // ignore
+      // persisted locally
     }
   },
 
   deleteReview: async (id) => {
-    set({ reviews: get().reviews.filter((r) => r.id !== id) });
+    const updatedReviews = get().reviews.filter((r) => r.id !== id);
+    set({ reviews: updatedReviews });
+    saveLocal('tba_reviews', updatedReviews);
     try {
       await deleteDoc(doc(db, 'tba_reviews', id));
     } catch {
-      // ignore
+      // persisted locally
     }
   },
 
@@ -374,9 +399,14 @@ export const useAppStore = create<AppState>((set, get) => ({
     const cleaned = phone.replace(/[^\d]/g, '');
     set({ whatsappNumber: cleaned });
     try {
-      await setDoc(doc(db, 'tba_settings', 'config'), { whatsappNumber: cleaned }, { merge: true });
+      localStorage.setItem('tba_whatsapp_number', cleaned);
     } catch {
       // ignore
+    }
+    try {
+      await setDoc(doc(db, 'tba_settings', 'config'), { whatsappNumber: cleaned }, { merge: true });
+    } catch {
+      // persisted locally
     }
   },
 

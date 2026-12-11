@@ -78,7 +78,7 @@ export default function Footer() {
 
           <div>
             <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#EC56A0]">
-              Instagram
+              Instagram &amp; TikTok
             </h4>
             <div className="mt-4 flex flex-col gap-3 text-sm text-[#6E5463]">
               <a
@@ -98,6 +98,24 @@ export default function Footer() {
               >
                 <Camera className="h-4 w-4 text-[#EC56A0]" />
                 <span>@strands_n_style1</span>
+              </a>
+              <a
+                href="https://tiktok.com/@_tba.ng"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 transition-colors hover:text-[#EC56A0]"
+              >
+                <span className="text-xs font-bold text-[#EC56A0]">TikTok</span>
+                <span>@_tba.ng</span>
+              </a>
+              <a
+                href="https://tiktok.com/@strands_n_style"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 transition-colors hover:text-[#EC56A0]"
+              >
+                <span className="text-xs font-bold text-[#EC56A0]">TikTok</span>
+                <span>@strands_n_style</span>
               </a>
             </div>
           </div>
