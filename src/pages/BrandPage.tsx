@@ -255,6 +255,18 @@ export default function BrandPage({ brandId }: { brandId: BrandId }) {
                             <p className="mt-2 text-sm leading-relaxed text-[#6E5463]">
                               {service.description}
                             </p>
+                            {service.lengthOptions && service.lengthOptions.length > 0 && (
+                              <div className="mt-3 flex flex-wrap gap-1.5">
+                                {service.lengthOptions.map((opt, idx) => (
+                                  <span
+                                    key={idx}
+                                    className="rounded-full border border-[#F2A7CA]/40 bg-[#FDF0F6] px-2.5 py-0.5 text-[11px] font-medium text-[#2E232A]"
+                                  >
+                                    {opt.length}: <span className="text-[#EC56A0]">{opt.price}</span>
+                                  </span>
+                                ))}
+                              </div>
+                            )}
                           </div>
 
                           <div className="mt-5 flex items-center justify-between border-t border-[#F2A7CA]/20 pt-4">

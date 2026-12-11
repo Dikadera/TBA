@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Lock, Plus, Trash2, Upload, LogOut, FolderPlus, Scissors, Star, Users, MessageSquare } from 'lucide-react';
+import { Lock, Plus, Trash2, Upload, LogOut, FolderPlus, Scissors, Star, Users, MessageSquare, Pencil } from 'lucide-react';
 import type { BrandId } from '../types';
 import { useAppStore } from '../store/useAppStore';
 
@@ -25,8 +25,10 @@ export default function AdminPage() {
     bankDetails,
     fetchAllData,
     addCategory,
+    updateCategory,
     deleteCategory,
     addService,
+    updateService,
     deleteService,
     addGalleryItem,
     deleteGalleryItem,
@@ -43,6 +45,7 @@ export default function AdminPage() {
   // Form states
   const [catName, setCatName] = useState('');
   const [catDesc, setCatDesc] = useState('');
+  const [editingCatId, setEditingCatId] = useState<string | null>(null);
 
   const [srvName, setSrvName] = useState('');
   const [srvCatId, setSrvCatId] = useState('');
@@ -50,6 +53,10 @@ export default function AdminPage() {
   const [srvPrice, setSrvPrice] = useState('');
   const [srvDuration, setSrvDuration] = useState('');
   const [srvFiles, setSrvFiles] = useState<File[]>([]);
+  const [srvLengths, setSrvLengths] = useState<{ length: string; price: string }[]>([]);
+  const [lenInput, setLenInput] = useState('');
+  const [lenPriceInput, setLenPriceInput] = useState('');
+  const [editingSrvId, setEditingSrvId] = useState<string | null>(null);
 
   const [galTitle, setGalTitle] = useState('');
   const [galCategory, setGalCategory] = useState('');
@@ -138,12 +145,20 @@ export default function AdminPage() {
   const handleAddCategory = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!catName.trim()) return;
-    await addCategory({
-      brandId: activeBrand,
-      name: catName.trim(),
-      description: catDesc.trim(),
-      order: brandCategories.length + 1,
-    });
+    if (editingCatId) {
+      await updateCategory(editingCatId, {
+        name: catName.trim(),
+        description: catDesc.trim(),
+      });
+      setEditingCatId(null);
+    } else {
+      await addCategory({
+        brandId: activeBrand,
+        name: catName.trim(),
+        description: catDesc.trim(),
+        order: brandCategories.length + 1,
+      });
+    }
     setCatName('');
     setCatDesc('');
   };
@@ -151,25 +166,40 @@ export default function AdminPage() {
   const handleAddService = async (e: React.FormEvent) => {
     e.preventDefault();
     const targetCat = srvCatId || brandCategories[0]?.id;
-    if (!srvName.trim() || !targetCat || srvFiles.length < 2) return;
+    if (!srvName.trim() || !targetCat) return;
+
     setUploading(true);
-    await addService(
-      {
-        brandId: activeBrand,
+    if (editingSrvId) {
+      await updateService(editingSrvId, {
         categoryId: targetCat,
         name: srvName.trim(),
         description: srvDesc.trim(),
         priceRange: srvPrice.trim() || undefined,
         duration: srvDuration.trim() || undefined,
-      },
-      srvFiles
-    );
+        lengthOptions: srvLengths.length > 0 ? srvLengths : undefined,
+      });
+      setEditingSrvId(null);
+    } else {
+      await addService(
+        {
+          brandId: activeBrand,
+          categoryId: targetCat,
+          name: srvName.trim(),
+          description: srvDesc.trim(),
+          priceRange: srvPrice.trim() || undefined,
+          duration: srvDuration.trim() || undefined,
+          ...(srvLengths.length > 0 ? { lengthOptions: srvLengths } : {}),
+        },
+        srvFiles
+      );
+    }
     setUploading(false);
     setSrvName('');
     setSrvDesc('');
     setSrvPrice('');
     setSrvDuration('');
     setSrvFiles([]);
+    setSrvLengths([]);
   };
 
   const handleAddGallery = async (e: React.FormEvent) => {
@@ -398,8 +428,21 @@ export default function AdminPage() {
                     className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2E232A] py-2.5 text-xs font-medium uppercase tracking-[0.15em] text-[#FDF0F6] hover:bg-[#EC56A0]"
                   >
                     <Plus className="h-4 w-4" />
-                    Save Category
+                    {editingCatId ? 'Update Category' : 'Save Category'}
                   </button>
+                  {editingCatId && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingCatId(null);
+                        setCatName('');
+                        setCatDesc('');
+                      }}
+                      className="w-full rounded-full border border-[#F2A7CA]/50 py-2 text-xs font-medium text-[#6E5463] hover:text-[#2E232A]"
+                    >
+                      Cancel Edit
+                    </button>
+                  )}
                 </div>
               </form>
 
@@ -417,13 +460,28 @@ export default function AdminPage() {
                         <p className="text-xs text-[#6E5463]">{cat.description}</p>
                       )}
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => deleteCategory(cat.id)}
-                      className="rounded-lg p-2 text-[#6E5463] hover:bg-[#F9DCEB] hover:text-[#EC56A0]"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingCatId(cat.id);
+                          setCatName(cat.name);
+                          setCatDesc(cat.description ?? '');
+                        }}
+                        className="rounded-lg p-2 text-[#6E5463] hover:bg-[#F9DCEB] hover:text-[#EC56A0]"
+                        title="Edit category"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => deleteCategory(cat.id)}
+                        className="rounded-lg p-2 text-[#6E5463] hover:bg-[#F9DCEB] hover:text-[#EC56A0]"
+                        title="Delete category"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -462,10 +520,9 @@ export default function AdminPage() {
                   />
                   <textarea
                     rows={2}
-                    required
                     value={srvDesc}
                     onChange={(e) => setSrvDesc(e.target.value)}
-                    placeholder="Short description"
+                    placeholder="Short description (optional)"
                     className="w-full rounded-xl border border-[#F2A7CA]/40 bg-[#FDF0F6] px-3.5 py-2.5 text-sm outline-none focus:border-[#EC56A0]"
                   />
                   <div className="grid grid-cols-2 gap-2">
@@ -484,39 +541,106 @@ export default function AdminPage() {
                       className="w-full rounded-xl border border-[#F2A7CA]/40 bg-[#FDF0F6] px-3 py-2 text-sm outline-none focus:border-[#EC56A0]"
                     />
                   </div>
+                  <div className="rounded-xl border border-[#F2A7CA]/40 bg-[#FDF0F6]/70 p-3">
+                    <label className="block text-[11px] font-medium uppercase tracking-[0.12em] text-[#6E5463]">
+                      Length &amp; Prices (Optional)
+                    </label>
+                    <div className="mt-2 flex gap-2">
+                      <input
+                        type="text"
+                        value={lenInput}
+                        onChange={(e) => setLenInput(e.target.value)}
+                        placeholder='Length (e.g. 14")'
+                        className="w-1/2 rounded-lg border border-[#F2A7CA]/40 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-[#EC56A0]"
+                      />
+                      <input
+                        type="text"
+                        value={lenPriceInput}
+                        onChange={(e) => setLenPriceInput(e.target.value)}
+                        placeholder="Price (e.g. ₦35,000)"
+                        className="w-1/2 rounded-lg border border-[#F2A7CA]/40 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-[#EC56A0]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!lenInput.trim() || !lenPriceInput.trim()) return;
+                          setSrvLengths([
+                            ...srvLengths,
+                            { length: lenInput.trim(), price: lenPriceInput.trim() },
+                          ]);
+                          setLenInput('');
+                          setLenPriceInput('');
+                        }}
+                        className="shrink-0 rounded-lg bg-[#2E232A] px-2.5 py-1.5 text-xs font-medium text-white hover:bg-[#EC56A0]"
+                      >
+                        Add
+                      </button>
+                    </div>
+                    {srvLengths.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {srvLengths.map((opt, idx) => (
+                          <span
+                            key={idx}
+                            className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] text-[#2E232A] ring-1 ring-[#F2A7CA]/40"
+                          >
+                            {opt.length} — {opt.price}
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setSrvLengths(srvLengths.filter((_, i) => i !== idx))
+                              }
+                              className="ml-1 text-[#EC56A0] hover:text-[#2E232A]"
+                            >
+                              &times;
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                   <div>
                     <label className="block text-[11px] font-medium uppercase tracking-[0.12em] text-[#6E5463]">
-                      Service Pictures (min. 2)
+                      Service Pictures (Optional)
                     </label>
                     <input
                       type="file"
                       accept="image/*"
                       multiple
-                      required
                       onChange={(e) =>
                         setSrvFiles(Array.from(e.target.files ?? []))
                       }
                       className="mt-1.5 w-full rounded-xl border border-[#F2A7CA]/40 bg-[#FDF0F6] px-3 py-2 text-xs text-[#6E5463] file:mr-3 file:rounded-full file:border-0 file:bg-[#2E232A] file:px-3 file:py-1 file:text-[11px] file:text-[#FDF0F6]"
                     />
-                    {srvFiles.length > 0 && srvFiles.length < 2 && (
-                      <p className="mt-1 text-[11px] text-[#EC56A0]">
-                        Please select at least 2 pictures ({srvFiles.length}/2 selected).
-                      </p>
-                    )}
-                    {srvFiles.length >= 2 && (
+                    {srvFiles.length >= 1 && (
                       <p className="mt-1 text-[11px] text-[#6E5463]">
-                        {srvFiles.length} pictures selected.
+                        {srvFiles.length} picture{srvFiles.length > 1 ? 's' : ''} selected.
                       </p>
                     )}
                   </div>
                   <button
                     type="submit"
-                    disabled={uploading || srvFiles.length < 2}
+                    disabled={uploading}
                     className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2E232A] py-2.5 text-xs font-medium uppercase tracking-[0.15em] text-[#FDF0F6] hover:bg-[#EC56A0] disabled:opacity-50"
                   >
                     <Plus className="h-4 w-4" />
-                    {uploading ? 'Uploading...' : 'Save Service'}
+                    {uploading ? 'Uploading...' : editingSrvId ? 'Update Service' : 'Save Service'}
                   </button>
+                  {editingSrvId && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingSrvId(null);
+                        setSrvName('');
+                        setSrvDesc('');
+                        setSrvPrice('');
+                        setSrvDuration('');
+                        setSrvLengths([]);
+                      }}
+                      className="w-full rounded-full border border-[#F2A7CA]/50 py-2 text-xs font-medium text-[#6E5463] hover:text-[#2E232A]"
+                    >
+                      Cancel Edit
+                    </button>
+                  )}
                 </div>
               </form>
 
@@ -548,13 +672,32 @@ export default function AdminPage() {
                         </div>
                       )}
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => deleteService(srv.id)}
-                      className="rounded-lg p-2 text-[#6E5463] hover:bg-[#F9DCEB] hover:text-[#EC56A0]"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingSrvId(srv.id);
+                          setSrvCatId(srv.categoryId);
+                          setSrvName(srv.name);
+                          setSrvDesc(srv.description);
+                          setSrvPrice(srv.priceRange ?? '');
+                          setSrvDuration(srv.duration ?? '');
+                          setSrvLengths(srv.lengthOptions ?? []);
+                        }}
+                        className="rounded-lg p-2 text-[#6E5463] hover:bg-[#F9DCEB] hover:text-[#EC56A0]"
+                        title="Edit service"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => deleteService(srv.id)}
+                        className="rounded-lg p-2 text-[#6E5463] hover:bg-[#F9DCEB] hover:text-[#EC56A0]"
+                        title="Delete service"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>

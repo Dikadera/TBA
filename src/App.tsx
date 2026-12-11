@@ -35,7 +35,7 @@ export default function App() {
   )}`;
   return (
     <BrowserRouter>
-      <div className="relative flex min-h-screen flex-col bg-[#FDF0F6] text-[#2E232A]">
+      <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-[#FDF0F6] text-[#2E232A]">
         {/* Preloader */}
         <AnimatePresence>
           {loading && (

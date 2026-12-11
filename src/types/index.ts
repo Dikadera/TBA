@@ -18,6 +18,7 @@ export interface ServiceItem {
   duration?: string;
   bookingUrl?: string;
   images?: string[];
+  lengthOptions?: { length: string; price: string }[];
 }
 
 export interface GalleryItem {
