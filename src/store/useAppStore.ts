@@ -61,6 +61,25 @@ const STORAGE_KEYS = {
 const cleanDoc = <T extends Record<string, unknown>>(obj: T): Partial<T> =>
   Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined)) as Partial<T>;
 
+const getDeletedIds = (): Set<string> => {
+  try {
+    const raw = localStorage.getItem('tba_deleted_ids');
+    return new Set(raw ? (JSON.parse(raw) as string[]) : []);
+  } catch {
+    return new Set();
+  }
+};
+
+const markDeletedId = (id: string) => {
+  try {
+    const setIds = getDeletedIds();
+    setIds.add(id);
+    localStorage.setItem('tba_deleted_ids', JSON.stringify(Array.from(setIds)));
+  } catch {
+    // ignore
+  }
+};
+
 const saveLocal = <T,>(key: string, data: T[]) => {
   try {
     localStorage.setItem(key, JSON.stringify(data));
@@ -104,18 +123,22 @@ export const useAppStore = create<AppState>((set, get) => ({
         getDocs(collection(db, 'tba_bookings')),
       ]);
 
-      const categories =
+      const deletedIds = getDeletedIds();
+      const categories = (
         catRes.status === 'fulfilled'
           ? catRes.value.docs.map((d) => ({ id: d.id, ...d.data() } as Category))
-          : [];
-      const services =
+          : []
+      ).filter((c) => !deletedIds.has(c.id));
+      const services = (
         srvRes.status === 'fulfilled'
           ? srvRes.value.docs.map((d) => ({ id: d.id, ...d.data() } as ServiceItem))
-          : [];
-      const gallery =
+          : []
+      ).filter((s) => !deletedIds.has(s.id));
+      const gallery = (
         galRes.status === 'fulfilled'
           ? galRes.value.docs.map((d) => ({ id: d.id, ...d.data() } as GalleryItem))
-          : [];
+          : []
+      ).filter((g) => !deletedIds.has(g.id));
       const localReviews: ReviewItem[] = (() => {
         try {
           const raw = localStorage.getItem('tba_reviews');
@@ -128,7 +151,9 @@ export const useAppStore = create<AppState>((set, get) => ({
         revRes.status === 'fulfilled'
           ? revRes.value.docs.map((d) => ({ id: d.id, ...d.data() } as ReviewItem))
           : [];
-      const reviews = remoteReviews.length > 0 ? remoteReviews : localReviews;
+      const reviews = (remoteReviews.length > 0 ? remoteReviews : localReviews).filter(
+        (r) => !deletedIds.has(r.id)
+      );
       const localBookings: BookingItem[] = (() => {
         try {
           const raw = localStorage.getItem('tba_bookings');
@@ -191,6 +216,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   deleteCategory: async (id) => {
+    markDeletedId(id);
     const updated = get().categories.filter((c) => c.id !== id);
     const updatedServices = get().services.filter((s) => s.categoryId !== id);
     set({ categories: updated, services: updatedServices });
@@ -253,6 +279,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   deleteService: async (id) => {
+    markDeletedId(id);
     const updated = get().services.filter((s) => s.id !== id);
     set({ services: updated });
     saveLocal(STORAGE_KEYS.services, updated);
@@ -317,6 +344,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   deleteGalleryItem: async (id) => {
+    markDeletedId(id);
     const updated = get().gallery.filter((g) => g.id !== id);
     set({ gallery: updated });
     saveLocal(STORAGE_KEYS.gallery, updated);
@@ -348,6 +376,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   deleteReview: async (id) => {
+    markDeletedId(id);
     const updatedReviews = get().reviews.filter((r) => r.id !== id);
     set({ reviews: updatedReviews });
     saveLocal('tba_reviews', updatedReviews);
